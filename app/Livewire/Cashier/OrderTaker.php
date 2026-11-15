@@ -5,12 +5,14 @@ namespace App\Livewire\Cashier;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\StoreProfile;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
+#[Layout('layouts.mobile')]
 class OrderTaker extends Component
 {
     public string $search = '';
@@ -19,12 +21,19 @@ class OrderTaker extends Component
 
     public string $notes = '';
 
-    /** @var array<int, array{id: int, name: string, price: float|int, qty: int}> */
+    public bool $showCheckoutSheet = false;
+
+    /** @var array<int, array{id: int, name: string, price: float|int, qty: int, note: string}> */
     public array $cart = [];
+
+    // Modal edit catatan per item (ikon pensil)
+    public ?int $editingNoteProductId = null;
+
+    public string $itemNoteInput = '';
 
     public ?int $finalizedOrderId = null;
 
-    public function addToCart(int $productId): void
+    public function incrementQty(int $productId): void
     {
         $product = Product::where('user_id', Auth::id())
             ->where('is_available', true)
@@ -38,23 +47,59 @@ class OrderTaker extends Component
                 'name' => $product->name,
                 'price' => $product->price,
                 'qty' => 1,
+                'note' => '',
             ];
         }
     }
 
-    public function updateQty(int $productId, int $delta): void
+    public function decrementQty(int $productId): void
     {
         if (! isset($this->cart[$productId])) {
             return;
         }
 
-        $newQty = $this->cart[$productId]['qty'] + $delta;
-
-        if ($newQty <= 0) {
+        if ($this->cart[$productId]['qty'] <= 1) {
             unset($this->cart[$productId]);
         } else {
-            $this->cart[$productId]['qty'] = $newQty;
+            $this->cart[$productId]['qty']--;
         }
+    }
+
+    public function openItemNoteModal(int $productId): void
+    {
+        $product = Product::where('user_id', Auth::id())->findOrFail($productId);
+
+        if (! isset($this->cart[$productId])) {
+            $this->cart[$productId] = [
+                'id' => $product->id,
+                'name' => $product->name,
+                'price' => $product->price,
+                'qty' => 1,
+                'note' => '',
+            ];
+        }
+
+        $this->editingNoteProductId = $productId;
+        $this->itemNoteInput = $this->cart[$productId]['note'] ?? '';
+    }
+
+    public function saveItemNote(): void
+    {
+        if ($this->editingNoteProductId && isset($this->cart[$this->editingNoteProductId])) {
+            $this->cart[$this->editingNoteProductId]['note'] = trim($this->itemNoteInput);
+        }
+
+        $this->editingNoteProductId = null;
+        $this->itemNoteInput = '';
+    }
+
+    public function openFinalizeSheet(): void
+    {
+        if (count($this->cart) === 0) {
+            return;
+        }
+
+        $this->showCheckoutSheet = true;
     }
 
     public function clearCart(): void
@@ -62,11 +107,29 @@ class OrderTaker extends Component
         $this->cart = [];
         $this->consumerName = '';
         $this->notes = '';
+        $this->showCheckoutSheet = false;
+    }
+
+    public function getNextOrderNumberProperty(): string
+    {
+        $count = Order::where('user_id', Auth::id())->count() + 1;
+
+        return 'A - '.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
+    }
+
+    public function getSubtotalProperty(): float|int
+    {
+        return collect($this->cart)->sum(fn ($item) => $item['price'] * $item['qty']);
+    }
+
+    public function getPlatformFeeProperty(): int
+    {
+        return count($this->cart) > 0 ? 500 : 0;
     }
 
     public function getTotalProperty(): float|int
     {
-        return collect($this->cart)->sum(fn ($item) => $item['price'] * $item['qty']);
+        return $this->subtotal + $this->platformFee;
     }
 
     public function submitOrder(): void
@@ -75,18 +138,30 @@ class OrderTaker extends Component
             'consumerName' => ['required', 'string', 'max:255'],
             'cart' => ['required', 'array', 'min:1'],
         ], [
-            'consumerName.required' => 'Nama konsumen wajib diisi.',
-            'cart.min' => 'Keranjang pesanan masih kosong.',
+            'consumerName.required' => 'Recipient Name wajib diisi.',
+            'cart.min' => 'Pilih minimal 1 menu terlebih dahulu.',
         ]);
 
         $order = DB::transaction(function () {
+            $orderCode = str_replace(' ', '', $this->nextOrderNumber); // Contoh: A-0001
+
+            // Gabungkan catatan per item ke kolom notes jika ada
+            $itemNotes = collect($this->cart)
+                ->filter(fn ($item) => ! empty($item['note']))
+                ->map(fn ($item) => $item['name'].': '.$item['note'])
+                ->implode(' | ');
+
+            $combinedNotes = collect([$itemNotes, $this->notes])
+                ->filter()
+                ->implode(' — ');
+
             $order = Order::create([
                 'user_id' => Auth::id(),
-                'order_code' => 'ORD-'.strtoupper(Str::random(6)),
+                'order_code' => $orderCode,
                 'customer_name' => $this->consumerName,
-                'total_price' => $this->getTotalProperty(),
+                'total_price' => $this->total,
                 'status' => 'processing',
-                'notes' => $this->notes,
+                'notes' => $combinedNotes,
             ]);
 
             foreach ($this->cart as $item) {
@@ -108,15 +183,26 @@ class OrderTaker extends Component
 
     public function render(): View
     {
-        $products = Product::query()
+        $profile = StoreProfile::where('user_id', Auth::id())->first();
+
+        $latestOrderCode = Order::where('user_id', Auth::id())
+            ->latest()
+            ->value('order_code');
+
+        $baseQuery = Product::query()
             ->where('user_id', Auth::id())
-            ->where('is_available', true)
             ->when($this->search, fn ($q) => $q->where('name', 'like', '%'.$this->search.'%'))
-            ->orderBy('name')
-            ->get();
+            ->orderByDesc('is_available')
+            ->orderBy('name');
+
+        $meals = (clone $baseQuery)->where('category', 'meal')->get();
+        $beverages = (clone $baseQuery)->where('category', 'beverage')->get();
 
         return view('livewire.cashier.order-taker', [
-            'products' => $products,
+            'profile' => $profile,
+            'latestOrderCode' => $latestOrderCode,
+            'meals' => $meals,
+            'beverages' => $beverages,
         ]);
     }
 }

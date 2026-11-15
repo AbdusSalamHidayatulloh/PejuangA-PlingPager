@@ -3,42 +3,63 @@
 namespace App\Livewire\Cashier;
 
 use App\Models\Order;
+use App\Models\StoreProfile;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[Layout('layouts.mobile')]
 class OrderList extends Component
 {
-    public string $statusFilter = 'active';
+    public string $search = '';
+
+    public bool $showHistory = false;
 
     #[On('order-updated')]
     public function refreshList(): void
     {
-        // Trigger re-render setelah OrderEditor menyimpan perubahan
+        // Trigger re-render otomatis setelah OrderEditor menyimpan perubahan
     }
 
-    public function markAsReady(int $orderId): void
+    public function toggleHistory(): void
     {
-        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
-        $order->update(['status' => 'ready']);
+        $this->showHistory = !$this->showHistory;
     }
 
     public function editOrder(int $orderId): void
     {
-        $this->dispatch('open-order-editor', orderId: $orderId);
+        $this->dispatch('open-order-editor', orderId:$orderId);
     }
 
     public function render(): View
     {
-        $orders = Order::with('orderItems.product')
+        $profile = StoreProfile::where('user_id', Auth::id())->first();
+
+        $latestOrderCode = Order::where('user_id', Auth::id())
+            ->latest()
+            ->value('order_code');
+
+        $orders = Order::with('items.product')
             ->where('user_id', Auth::id())
-            ->when($this->statusFilter === 'active', fn ($q) => $q->where('status', 'processing'))
-            ->when($this->statusFilter === 'ready', fn ($q) => $q->where('status', 'ready'))
+            ->when(
+                $this->showHistory,
+                fn ($q) =>$q->whereIn('status', ['ready', 'completed', 'cancelled']),
+                fn ($q) =>$q->whereIn('status', ['pending', 'processing', 'ongoing'])
+            )
+            ->when($this->search !== '', function ($q) {
+                $q->where(function ($sub) {
+                    $sub->where('customer_name', 'like', '\%'.$this->search.'%')
+                        ->orWhere('order_code', 'like', '%'.$this->search.'%');
+                });
+            })
             ->latest()
             ->get();
 
         return view('livewire.cashier.order-list', [
+            'profile' => $profile,
+            'latestOrderCode' => $latestOrderCode,
             'orders' => $orders,
         ]);
     }
