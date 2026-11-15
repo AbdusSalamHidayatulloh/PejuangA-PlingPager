@@ -4,6 +4,7 @@ namespace App\Livewire\Cashier;
 
 use App\Models\Order;
 use App\Models\StoreProfile;
+use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Layout;
@@ -31,6 +32,21 @@ class OrderList extends Component
     public function editOrder(int $orderId): void
     {
         $this->dispatch('open-order-editor', orderId:$orderId);
+    }
+
+    public function toggleStore(): void
+    {
+        $profile = StoreProfile::firstOrCreate(
+            ['user_id' => Auth::id()],
+            ['store_name' => Auth::user()->name."'s Store"],
+        );
+
+        $profile->update(['is_open' => ! $profile->is_open]);
+
+        Flux::toast(
+            text: $profile->is_open ? 'Toko dibuka. Selamat berjualan!' : 'Toko ditutup.',
+            variant: $profile->is_open ? 'success' : 'warning',
+        );
     }
 
     public function render(): View

@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\StoreProfile;
+use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -108,6 +109,21 @@ class OrderTaker extends Component
         $this->consumerName = '';
         $this->notes = '';
         $this->showCheckoutSheet = false;
+    }
+
+    public function toggleStore(): void
+    {
+        $profile = StoreProfile::firstOrCreate(
+            ['user_id' => Auth::id()],
+            ['store_name' => Auth::user()->name."'s Store"],
+        );
+
+        $profile->update(['is_open' => ! $profile->is_open]);
+
+        Flux::toast(
+            text: $profile->is_open ? 'Toko dibuka. Selamat berjualan!' : 'Toko ditutup.',
+            variant: $profile->is_open ? 'success' : 'warning',
+        );
     }
 
     public function getNextOrderNumberProperty(): string
