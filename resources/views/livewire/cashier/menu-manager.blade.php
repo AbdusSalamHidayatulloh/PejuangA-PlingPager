@@ -11,17 +11,8 @@
         {{-- Header profil toko & toggle buka/tutup --}}
         <x-cashier-header :profile="$profile" />
 
-        {{-- Tabs --}}
-        <div class="mt-4 grid grid-cols-2 gap-1 rounded-full bg-zinc-200/90 p-1">
-            <button type="button" wire:click="$set('activeTab', 'settings')"
-                class="rounded-full py-2 text-xs font-extrabold transition {{ $activeTab === 'settings' ? 'bg-[#155592] text-white shadow-sm' : 'text-zinc-500 hover:text-[#155592]' }}">
-                Menu Setting
-            </button>
-            <button type="button" wire:click="$set('activeTab', 'add')"
-                class="rounded-full py-2 text-xs font-extrabold transition {{ $activeTab === 'add' ? 'bg-[#155592] text-white shadow-sm' : 'text-zinc-500 hover:text-[#155592]' }}">
-                Add Menu
-            </button>
-        </div>
+        {{-- Navigation: 2 Rows & 2 Columns (Order things & Menu things) --}}
+        <x-cashier-nav :active="$activeTab === 'settings' ? 'menu-settings' : 'menu-add'" :is-menu-manager="true" />
 
         @if($activeTab === 'settings')
             {{-- Pencarian --}}
@@ -143,42 +134,4 @@
             </div>
         </div>
     @endif
-
-    {{-- FAB navigasi bawah (Orders / POS / Menu / Consumer Pager) --}}
-    <div x-data="{ open: false }" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2 sm:right-[calc(50%-13rem)]" @keydown.escape.window="open = false">
-        <div x-show="open" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0"
-            x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0 translate-y-3"
-            class="flex flex-col items-end gap-2" x-cloak>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="flex items-center gap-2 rounded-full bg-pling-accent px-4 py-2 text-xs font-extrabold text-white shadow-lg transition hover:opacity-90 active:scale-95">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                    </svg>
-                    Logout
-                </button>
-            </form>
-            <a href="{{ route('cashier.orders') }}" target="_blank"
-                class="flex items-center gap-2 rounded-full bg-pling-neutral px-4 py-2 text-xs font-extrabold text-pling-primary shadow-lg transition hover:bg-white active:scale-95">
-                <svg class="size-4 text-pling-secondary" fill="currentColor"><use href="#i-list"/></svg>
-                Orders
-            </a>
-            <a href="{{ route('cashier.pos') }}"
-                class="flex items-center gap-2 rounded-full bg-pling-neutral px-4 py-2 text-xs font-extrabold text-pling-primary shadow-lg transition hover:bg-white active:scale-95">
-                <svg class="size-4 text-pling-secondary" fill="currentColor"><use href="#i-cart"/></svg>
-                POS Kasir
-            </a>
-            <button type="button" @click="open = false"
-                class="flex items-center gap-2 rounded-full bg-pling-primary px-4 py-2 text-xs font-extrabold text-white shadow-lg transition active:scale-95">
-                <svg class="size-4" fill="currentColor"><use href="#i-restaurant"/></svg>
-                Menu
-            </button>
-        </div>
-        <button type="button" @click="open = !open"
-            class="flex size-14 items-center justify-center rounded-full bg-pling-neutral shadow-xl ring-2 ring-pling-secondary/50 transition hover:scale-105 active:scale-95"
-            :aria-expanded="open" aria-label="Navigasi">
-            <x-pling-logo :size="34" :with-text="false" />
-        </button>
-    </div>
 </div>

@@ -1,4 +1,4 @@
-<div class="pb-24">
+<div class="pb-10">
     {{-- Logo pill --}}
     <div class="mb-4 flex justify-center">
         <div class="rounded-full bg-pling-neutral px-6 py-2 shadow-md">
@@ -11,17 +11,8 @@
         {{-- Header profil toko & toggle buka/tutup --}}
         <x-cashier-header :profile="$profile" />
 
-        {{-- Segmented Tabs: Order List | Add Order --}}
-        <div class="mt-4 grid grid-cols-2 gap-1 rounded-full bg-zinc-200/90 p-1">
-            <a href="{{ route('cashier.orders') }}" wire:navigate
-                class="rounded-full py-2 text-center text-xs font-extrabold text-zinc-500 transition hover:text-[#155592]">
-                Order List
-            </a>
-            <button type="button"
-                class="rounded-full bg-pling-secondary py-2 text-xs font-extrabold text-white shadow-sm transition">
-                Add Order
-            </button>
-        </div>
+        {{-- Navigation: 2 Rows & 2 Columns (Order things & Menu things) --}}
+        <x-cashier-nav active="order-add" />
 
         {{-- Order Number --}}
         <div class="mt-4">
@@ -151,7 +142,7 @@
                 </h3>
                 <div class="mt-3">
                     <input type="text" wire:model="itemNoteInput" placeholder="Contoh: 1x Less Sugar, 1x Less Ice"
-                        class="w-full rounded-2xl border border-pling-secondary/50 bg-white px-4 py-2.5 text-sm text-pling-primary outline-none focus:border-pling-primary">
+                        class="w-full rounded-full border border-pling-secondary/50 bg-white px-4 py-2.5 text-sm text-pling-primary outline-none focus:border-pling-primary focus:ring-2 focus:ring-pling-secondary/50">
                 </div>
                 <div class="mt-4 flex gap-2">
                     <button type="button" wire:click="$set('editingNoteProductId', null)"
@@ -217,7 +208,7 @@
                     <div>
                         <label class="mb-1 block text-xs font-extrabold text-pling-primary">Recipient Name</label>
                         <input type="text" wire:model="consumerName" placeholder="Masukkan nama penerima..." required
-                            class="w-full rounded-2xl border border-pling-secondary/50 bg-white px-4 py-2.5 text-sm font-semibold text-pling-primary outline-none focus:border-pling-primary">
+                            class="w-full rounded-full border border-pling-secondary/50 bg-white px-4 py-2.5 text-sm font-semibold text-pling-primary outline-none focus:border-pling-primary focus:ring-2 focus:ring-pling-secondary/50">
                         @error('consumerName')
                             <p class="mt-1 text-xs font-bold text-pling-accent">{{ $message }}</p>
                         @enderror
@@ -234,37 +225,4 @@
 
     {{-- Komponen Modal QR Code & Tracking Link setelah Order dibuat --}}
     <livewire:cashier.order-finalize />
-
-    {{-- FAB navigasi bawah --}}
-    <div x-data="{ open: false }" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2 sm:right-[calc(50%-13rem)]" @keydown.escape.window="open = false">
-        <div x-show="open" x-transition class="flex flex-col items-end gap-2" x-cloak>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit"
-                    class="flex items-center gap-2 rounded-full bg-pling-accent px-4 py-2 text-xs font-extrabold text-white shadow-lg transition hover:opacity-90 active:scale-95">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
-                    </svg>
-                    Logout
-                </button>
-            </form>
-            <a href="{{ route('cashier.orders') }}"
-                class="flex items-center gap-2 rounded-full bg-pling-neutral px-4 py-2 text-xs font-extrabold text-pling-primary shadow-lg">
-                Orders
-            </a>
-            <button type="button" @click="open = false"
-                class="flex items-center gap-2 rounded-full bg-pling-primary px-4 py-2 text-xs font-extrabold text-white shadow-lg">
-                Add Order
-            </button>
-            <a href="{{ route('cashier.menu') }}"
-                class="flex items-center gap-2 rounded-full bg-pling-neutral px-4 py-2 text-xs font-extrabold text-pling-primary shadow-lg">
-                Menu
-            </a>
-        </div>
-        <button type="button" @click="open = !open"
-            class="flex size-14 items-center justify-center rounded-full bg-pling-neutral shadow-xl ring-2 ring-pling-secondary/50 transition hover:scale-105 active:scale-95"
-            aria-label="Navigasi">
-            <x-pling-logo :size="34" :with-text="false" />
-        </button>
-    </div>
 </div>

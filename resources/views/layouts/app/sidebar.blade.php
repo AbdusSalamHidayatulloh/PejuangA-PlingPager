@@ -6,41 +6,28 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ route('cashier.orders') }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
                 <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                    <flux:sidebar.item icon="queue-list" :href="route('cashier.orders')" :current="request()->routeIs('cashier.orders')" wire:navigate>
+                        {{ __('Order List') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="building-storefront" :href="route('store.edit')" :current="request()->routeIs('store.edit')" wire:navigate>
-                        {{ __('Store Setup') }}
+                    <flux:sidebar.item icon="shopping-cart" :href="route('cashier.pos')" :current="request()->routeIs('cashier.pos')" wire:navigate>
+                        {{ __('Add Order') }}
                     </flux:sidebar.item>
                     <flux:sidebar.item icon="book-open" :href="route('cashier.menu')" :current="request()->routeIs('cashier.menu')" wire:navigate>
                         {{ __('Menu Manager') }}
                     </flux:sidebar.item>
-                    <flux:sidebar.item icon="shopping-cart" :href="route('cashier.pos')" :current="request()->routeIs('cashier.pos')" wire:navigate>
-                        {{ __('POS Kasir') }}
-                    </flux:sidebar.item>
-                    <flux:sidebar.item icon="queue-list" :href="route('cashier.orders')" :current="request()->routeIs('cashier.orders')" wire:navigate>
-                        {{ __('Antrean Pesanan') }}
+                    <flux:sidebar.item icon="building-storefront" :href="route('store.edit')" :current="request()->routeIs('store.edit')" wire:navigate>
+                        {{ __('Store Setup') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>

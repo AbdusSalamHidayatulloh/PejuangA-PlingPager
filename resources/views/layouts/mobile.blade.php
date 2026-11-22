@@ -8,13 +8,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @fluxAppearance
 </head>
-<body class="min-h-dvh bg-pling-accent font-sans text-pling-primary antialiased">
-    {{-- Latar dekoratif khas PlingPager (salmon + lingkaran biru baja + biru tua) --}}
+<body class="min-h-dvh bg-pling-primary font-sans text-pling-primary antialiased">
+    {{-- Wallpaper background --}}
     <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div class="absolute inset-0 bg-pling-accent"></div>
-        <div class="absolute -left-[42%] top-[5%] aspect-square w-[145%] rounded-full bg-pling-secondary"></div>
-        <div class="absolute inset-x-0 bottom-0 h-[36%] bg-pling-primary"></div>
-        <div class="absolute -right-[35%] bottom-[26%] aspect-square w-[110%] rounded-full bg-pling-primary"></div>
+        <img src="{{ asset('images/wallpaper.png') }}" alt="" class="absolute inset-0 h-full w-full object-cover" />
     </div>
 
     {{-- Sprite ikon (Material Symbols, inline agar tanpa dependensi eksternal) --}}

@@ -16,6 +16,9 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::get('/', function () {
+    if (auth()->check()) {
+        return redirect()->route('cashier.orders');
+    }
     return redirect()->route('login');
 })->name('home');
 
@@ -25,7 +28,9 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware(['auth'])->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', function () {
+        return redirect()->route('cashier.orders');
+    })->name('dashboard');
 });
 
 // ── Consumer Pager (publik, diakses via QR per pesanan) ──────────────────────

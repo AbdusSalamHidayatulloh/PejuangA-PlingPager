@@ -27,20 +27,34 @@
 
         {{-- Detail Nama Toko & Username Kasir --}}
         <div class="min-w-0 flex-1 pt-1">
-            <div class="flex items-center gap-1.5">
-                <h1 class="truncate text-lg sm:text-xl font-extrabold tracking-tight text-[#155592]" title="{{ $storeName }}">
-                    {{ $storeName }}
-                </h1>
-                <button type="button" 
-                    wire:click="$dispatch('open-profile-editor')"
-                    title="Edit profil toko & rekening"
-                    class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[#4A7295] transition hover:bg-zinc-200/80 hover:text-[#155592] active:scale-90"
-                    aria-label="Edit Profile">
-                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                    </svg>
-                </button>
+            <div class="flex items-center justify-between gap-1.5">
+                <div class="flex items-center gap-1.5 min-w-0">
+                    <h1 class="truncate text-lg sm:text-xl font-extrabold tracking-tight text-[#155592]" title="{{ $storeName }}">
+                        {{ $storeName }}
+                    </h1>
+                    <button type="button" 
+                        wire:click="$dispatch('open-profile-editor')"
+                        title="Edit profil toko & rekening"
+                        class="flex size-7 shrink-0 items-center justify-center rounded-lg text-[#4A7295] transition hover:bg-zinc-200/80 hover:text-[#155592] active:scale-90"
+                        aria-label="Edit Profile">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                        </svg>
+                    </button>
+                </div>
+                <form method="POST" action="{{ route('logout') }}" class="shrink-0">
+                    @csrf
+                    <button type="submit"
+                        title="Logout"
+                        class="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-600 transition hover:bg-rose-100 active:scale-95"
+                        aria-label="Logout">
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span>Logout</span>
+                    </button>
+                </form>
             </div>
             <p class="truncate text-xs sm:text-sm font-semibold text-[#4A7295] mt-0.5">
                 {{ $username }}

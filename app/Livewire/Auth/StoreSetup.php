@@ -209,7 +209,7 @@ class StoreSetup extends Component
         Flux::toast(variant: 'success', text: __('Store profile and Meta API keys saved successfully.'));
 
         if ($this->isOnboarding) {
-            $this->redirectIntended(default: route('dashboard', absolute: false), navigate: true);
+            $this->redirectIntended(default: route('cashier.orders', absolute: false), navigate: true);
         }
     }
 
@@ -228,7 +228,7 @@ class StoreSetup extends Component
 
         Flux::toast(text: __('You can configure your Meta API credentials anytime in Settings.'));
 
-        $this->redirectRoute('dashboard', navigate: true);
+        $this->redirectRoute('cashier.orders', navigate: true);
     }
 
     /**

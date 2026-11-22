@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
+use Livewire\Attributes\Url;
 use Livewire\Component;
 
 #[Layout('layouts.mobile')]
@@ -24,6 +25,7 @@ class MenuManager extends Component
 
     public string $sortBy = 'latest';
 
+    #[Url(as: 'tab')]
     public string $activeTab = 'settings';
 
     public bool $showEditSheet = false;

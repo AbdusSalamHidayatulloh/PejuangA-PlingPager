@@ -1,159 +1,108 @@
 <div>
-    {{-- Trigger Button (optional) --}}
-    @if ($showTrigger)
-        <flux:button
-            wire:click="open"
-            variant="subtle"
-            size="sm"
-            icon="building-storefront"
-            class="cursor-pointer"
-        >
-            {{ __('Edit Profil & Rekening') }}
-        </flux:button>
-    @endif
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true">
+            <div class="fixed inset-0 bg-pling-primary/40 backdrop-blur-[2px] transition-opacity" wire:click="close"></div>
 
-    {{-- Pop-up Modal --}}
-    <flux:modal
-        name="cashier-profile-editor-modal"
-        wire:model="showModal"
-        class="max-w-xl md:min-w-[32rem]"
-        @close="close"
-    >
-        <div class="space-y-6">
-            {{-- Header --}}
-            <div class="flex items-start gap-3">
-                <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
-                    <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                    </svg>
-                </div>
-                <div>
-                    <flux:heading size="lg">{{ __('Edit Profil & Rekening Kasir') }}</flux:heading>
-                    <flux:subheading>
-                        {{ __('Perbarui data kedai dan detail rekening bank untuk penerimaan pembayaran pelanggan.') }}
-                    </flux:subheading>
-                </div>
-            </div>
+            <div class="relative z-10 w-full max-w-md rounded-t-[28px] sm:rounded-[28px] bg-pling-neutral p-5 sm:p-6 shadow-2xl max-h-[90dvh] overflow-y-auto pling-scroll animate-sheet-up">
+                <div class="mx-auto mb-3 h-1 w-12 rounded-full bg-zinc-300 sm:hidden"></div>
 
-            <form wire:submit="save" class="space-y-5">
-                {{-- Store & Cashier Details --}}
-                <div class="space-y-4">
-                    <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                        <span>{{ __('Informasi Toko & Kasir') }}</span>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <flux:input
-                                wire:model="store_name"
-                                :label="__('Nama Toko / Kedai')"
-                                type="text"
-                                required
-                                placeholder="contoh: Kedai Kopi Pejuang"
-                            />
-                            @error('store_name') <flux:error>{{ $message }}</flux:error> @enderror
+                {{-- Header --}}
+                <div class="flex items-center justify-between pb-3 border-b border-zinc-200/80">
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex size-9 items-center justify-center rounded-xl bg-pling-secondary/15 text-[#155592]">
+                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                            </svg>
                         </div>
-
                         <div>
-                            <flux:input
-                                wire:model="name"
-                                :label="__('Nama Kasir / Pemilik')"
-                                type="text"
-                                required
-                                placeholder="contoh: Budi Santoso"
-                            />
-                            @error('name') <flux:error>{{ $message }}</flux:error> @enderror
+                            <h3 class="text-base font-extrabold text-pling-primary">Edit Profil & Rekening</h3>
+                            <p class="text-[11px] font-semibold text-pling-secondary">Informasi toko dan rekening penerimaan</p>
                         </div>
                     </div>
+                    <button type="button" wire:click="close"
+                        class="flex size-7 items-center justify-center rounded-full bg-zinc-200 text-zinc-500 transition hover:bg-zinc-300 active:scale-90"
+                        aria-label="Tutup">
+                        ✕
+                    </button>
                 </div>
 
-                <flux:separator />
-
-                {{-- Bank Account Details --}}
-                <div class="space-y-4">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            {{ __('Rekening Pembayaran / Transfer') }}
-                        </span>
-                        <span class="text-xs text-zinc-400">Untuk info pembayaran pelanggan</span>
-                    </div>
-
-                    {{-- Quick Bank Selection Pills --}}
+                <form wire:submit="save" class="mt-4 space-y-4">
+                    {{-- Nama Toko --}}
                     <div>
-                        <flux:label class="mb-1.5 text-xs">{{ __('Pilihan Cepat:') }}</flux:label>
-                        <div class="flex flex-wrap gap-1.5">
+                        <label class="mb-1 block text-xs font-bold text-pling-primary">Nama Toko / Kedai</label>
+                        <input type="text" wire:model="store_name" placeholder="contoh: Kedai Kopi Pejuang" required
+                            class="w-full rounded-full bg-zinc-200/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-pling-primary placeholder-zinc-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-pling-secondary/50">
+                        @error('store_name')
+                            <p class="mt-1 px-1 text-[11px] font-semibold text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Nama Kasir --}}
+                    <div>
+                        <label class="mb-1 block text-xs font-bold text-pling-primary">Nama Kasir / Pemilik</label>
+                        <input type="text" wire:model="name" placeholder="contoh: Budi Santoso" required
+                            class="w-full rounded-full bg-zinc-200/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-pling-primary placeholder-zinc-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-pling-secondary/50">
+                        @error('name')
+                            <p class="mt-1 px-1 text-[11px] font-semibold text-rose-500">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    {{-- Separator --}}
+                    <div class="border-t border-zinc-200/80 pt-2">
+                        <span class="text-xs font-bold text-pling-primary">Rekening Pembayaran / Transfer</span>
+                        <p class="text-[10px] text-zinc-500 mt-0.5">Pilihan cepat bank / e-wallet:</p>
+                        <div class="mt-2 flex flex-wrap gap-1.5">
                             @foreach (['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'QRIS'] as $preset)
-                                <button
-                                    type="button"
-                                    wire:click="selectBank('{{ $preset }}')"
-                                    class="inline-flex items-center rounded-md px-2.5 py-1 text-xs font-medium transition-all {{ $bank_name === $preset ? 'bg-indigo-600 text-white shadow-xs' : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700' }}"
-                                >
+                                <button type="button" wire:click="selectBank('{{ $preset }}')"
+                                    class="rounded-full px-3 py-1 text-[11px] font-extrabold transition active:scale-95 {{ $bank_name === $preset ? 'bg-[#155592] text-white shadow-xs' : 'bg-zinc-200 text-zinc-600 hover:bg-zinc-300' }}">
                                     {{ $preset }}
                                 </button>
                             @endforeach
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <flux:input
-                                wire:model="bank_name"
-                                :label="__('Nama Bank / E-Wallet')"
-                                type="text"
-                                placeholder="BCA / Mandiri / QRIS"
-                            />
-                            @error('bank_name') <flux:error>{{ $message }}</flux:error> @enderror
+                            <label class="mb-1 block text-xs font-bold text-pling-primary">Nama Bank / E-Wallet</label>
+                            <input type="text" wire:model="bank_name" placeholder="BCA / QRIS / Mandiri"
+                                class="w-full rounded-full bg-zinc-200/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-pling-primary placeholder-zinc-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-pling-secondary/50">
+                            @error('bank_name')
+                                <p class="mt-1 px-1 text-[11px] font-semibold text-rose-500">{{ $message }}</p>
+                            @enderror
                         </div>
 
                         <div>
-                            <flux:input
-                                wire:model="account_number"
-                                :label="__('Nomor Rekening / ID QRIS')"
-                                type="text"
-                                placeholder="contoh: 1234567890"
-                            />
-                            @error('account_number') <flux:error>{{ $message }}</flux:error> @enderror
+                            <label class="mb-1 block text-xs font-bold text-pling-primary">Nomor Rekening / ID QRIS</label>
+                            <input type="text" wire:model="account_number" placeholder="contoh: 1234567890"
+                                class="w-full rounded-full bg-zinc-200/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-pling-primary placeholder-zinc-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-pling-secondary/50">
+                            @error('account_number')
+                                <p class="mt-1 px-1 text-[11px] font-semibold text-rose-500">{{ $message }}</p>
+                            @enderror
                         </div>
                     </div>
 
                     <div>
-                        <flux:input
-                            wire:model="account_owner_name"
-                            :label="__('Nama Pemilik Rekening (Atas Nama)')"
-                            type="text"
-                            placeholder="contoh: Kedai Kopi Pejuang"
-                        />
-                        @error('account_owner_name') <flux:error>{{ $message }}</flux:error> @enderror
+                        <label class="mb-1 block text-xs font-bold text-pling-primary">Nama Pemilik Rekening (Atas Nama)</label>
+                        <input type="text" wire:model="account_owner_name" placeholder="contoh: Kedai Kopi Pejuang"
+                            class="w-full rounded-full bg-zinc-200/90 px-4 py-2.5 text-xs sm:text-sm font-semibold text-pling-primary placeholder-zinc-400 outline-none transition focus:bg-white focus:ring-2 focus:ring-pling-secondary/50">
+                        @error('account_owner_name')
+                            <p class="mt-1 px-1 text-[11px] font-semibold text-rose-500">{{ $message }}</p>
+                        @enderror
                     </div>
-                </div>
 
-                {{-- WhatsApp API Quick Status --}}
-                <div class="rounded-xl border border-zinc-200 bg-zinc-50/60 p-3 text-xs dark:border-zinc-800 dark:bg-zinc-900/60 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <span class="flex size-2 rounded-full {{ $isMetaConnected ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
-                        <span class="text-zinc-600 dark:text-zinc-400">
-                            Status WhatsApp Cloud API:
-                            <strong class="{{ $isMetaConnected ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400' }}">
-                                {{ $isMetaConnected ? 'Terhubung' : 'Belum Terhubung' }}
-                            </strong>
-                        </span>
+                    {{-- Actions --}}
+                    <div class="flex items-center gap-2 pt-2">
+                        <button type="button" wire:click="close"
+                            class="flex-1 rounded-full bg-zinc-200 py-2.5 text-xs font-extrabold text-zinc-600 transition hover:bg-zinc-300 active:scale-95">
+                            Batal
+                        </button>
+                        <button type="submit"
+                            class="flex-1 rounded-full bg-[#155592] py-2.5 text-xs font-extrabold text-white shadow-md transition hover:bg-[#0f4477] active:scale-95">
+                            Simpan Perubahan
+                        </button>
                     </div>
-                    <flux:link :href="route('store.edit')" class="text-xs cursor-pointer" wire:navigate>
-                        {{ __('Atur API Meta') }} &rarr;
-                    </flux:link>
-                </div>
-
-                {{-- Actions --}}
-                <div class="flex items-center justify-end gap-3 pt-3">
-                    <flux:button variant="ghost" type="button" wire:click="close">
-                        {{ __('Batal') }}
-                    </flux:button>
-
-                    <flux:button variant="primary" type="submit">
-                        {{ __('Simpan Perubahan') }}
-                    </flux:button>
-                </div>
-            </form>
+                </form>
+            </div>
         </div>
-    </flux:modal>
+    @endif
 </div>

@@ -6,11 +6,11 @@
         </div>
 
         {{-- Header toko --}}
-        <div class="mt-4 flex items-center gap-3">
-            <div class="flex size-12 shrink-0 items-center justify-center rounded-xl bg-zinc-200 text-lg font-extrabold text-pling-secondary">
+        <div class="mt-4 flex items-center gap-2.5">
+            <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-200 text-base font-extrabold text-pling-secondary">
                 {{ strtoupper(substr($this->storeProfile?->store_name ?? 'P', 0, 1)) }}
             </div>
-            <h1 class="min-w-0 flex-1 truncate text-xl font-extrabold text-pling-primary">
+            <h1 class="min-w-0 flex-1 truncate text-base font-extrabold text-pling-primary">
                 {{ $this->storeProfile?->store_name ?? 'PlingPager Store' }}
             </h1>
         </div>
@@ -29,7 +29,7 @@
             </div>
             <div class="mt-2 flex justify-center">
                 <span wire:key="status-{{ $order->status }}"
-                    class="animate-pop rounded-2xl px-8 py-2.5 text-2xl font-extrabold shadow-md {{ $this->statusMeta['class'] }}">
+                    class="rounded-full px-6 py-2 text-base font-black tracking-wide shadow-sm {{ $this->statusMeta['class'] }}">
                     {{ $this->statusMeta['label'] }}
                 </span>
             </div>
@@ -91,35 +91,30 @@
                         @endforeach
                     </ol>
                     @if($order->notes)
-                        <p class="mt-1.5 pl-3 text-[10px] italic text-pling-secondary">Note : {{ $order->notes }}</p>
+                        <p class="mt-1.5 pl-3 text-[11px] font-semibold text-pling-secondary">Note : {{ $order->notes }}</p>
                     @endif
                 </div>
 
-                <div class="mt-2 space-y-1 border-t border-pling-secondary/30 pt-2 text-[11px]">
+                <div class="mt-2 space-y-1.5 border-t border-pling-secondary/30 pt-2 text-xs">
                     <div class="flex items-center justify-between text-pling-secondary">
-                        <span>Subtotal</span>
-                        <span>{{ number_format($this->subtotal, 0, ',', '.') }}</span>
+                        <span class="font-medium">Subtotal</span>
+                        <span class="font-semibold">Rp {{ number_format($this->subtotal, 0, ',', '.') }}</span>
                     </div>
                     <div class="flex items-center justify-between text-pling-secondary">
-                        <span>Platform Fee</span>
-                        <span>{{ number_format(\App\Livewire\Consumer\MobilePager::PLATFORM_FEE, 0, ',', '.') }}</span>
+                        <span class="font-medium">Platform Fee</span>
+                        <span class="font-semibold">Rp {{ number_format(\App\Livewire\Consumer\MobilePager::PLATFORM_FEE, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex items-center justify-between border-t border-pling-secondary/30 pt-1 text-xs font-extrabold text-pling-primary">
-                        <span>Total</span>
-                        <span>Rp {{ number_format($this->grandTotal, 0, ',', '.') }}</span>
+                    <div class="flex items-center justify-between border-t border-pling-secondary/30 pt-1.5 text-xs font-black text-pling-primary">
+                        <span>Total Pembayaran</span>
+                        <span class="text-sm font-extrabold text-[#155592]">Rp {{ number_format($this->grandTotal, 0, ',', '.') }}</span>
                     </div>
                 </div>
 
-                <div class="mt-3 grid grid-cols-2 gap-2">
+                <div class="mt-3">
                     <a href="{{ route('consumer.pager.receipt', $order->order_code) }}" target="_blank"
-                        class="flex items-center justify-center gap-1 rounded-full bg-pling-secondary py-1.5 text-[10px] font-extrabold text-white transition hover:bg-pling-primary active:scale-95">
-                        <svg class="size-3.5" fill="currentColor"><use href="#i-receipt"/></svg>
-                        Download e-receipt
-                    </a>
-                    <a href="{{ route('consumer.pager.receipt.txt', $order->order_code) }}"
-                        class="flex items-center justify-center gap-1 rounded-full border border-pling-secondary/60 bg-white py-1.5 text-[10px] font-extrabold text-pling-secondary transition hover:bg-pling-secondary/10 active:scale-95">
-                        <svg class="size-3.5" fill="currentColor"><use href="#i-download"/></svg>
-                        .txt
+                        class="flex w-full items-center justify-center gap-1.5 rounded-full bg-pling-secondary py-2 text-xs font-extrabold text-white transition hover:bg-pling-primary active:scale-95 shadow-xs">
+                        <svg class="size-4" fill="currentColor"><use href="#i-receipt"/></svg>
+                        Download E-Receipt
                     </a>
                 </div>
             </div>
