@@ -126,11 +126,25 @@ class OrderTaker extends Component
         );
     }
 
+    /**
+     * Nomor berikutnya yang unik secara global (order_code unik di seluruh tabel,
+     * karena link tracking hanya memakai kode pesanan).
+     */
+    private function generateOrderCode(): string
+    {
+        $number = Order::count() + 1;
+
+        while (Order::where('order_code', 'A-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT))->exists()) {
+            $number++;
+        }
+
+        return 'A-'.str_pad((string) $number, 4, '0', STR_PAD_LEFT);
+    }
+
     public function getNextOrderNumberProperty(): string
     {
-        $count = Order::where('user_id', Auth::id())->count() + 1;
-
-        return 'A - '.str_pad((string) $count, 4, '0', STR_PAD_LEFT);
+        // Format tampilan dengan spasi: "A - 0001"
+        return str_replace('-', ' - ', $this->generateOrderCode());
     }
 
     public function getSubtotalProperty(): float|int
@@ -159,7 +173,7 @@ class OrderTaker extends Component
         ]);
 
         $order = DB::transaction(function () {
-            $orderCode = str_replace(' ', '', $this->nextOrderNumber); // Contoh: A-0001
+            $orderCode = $this->generateOrderCode(); // Contoh: A-0001
 
             // Gabungkan catatan per item ke kolom notes jika ada
             $itemNotes = collect($this->cart)
