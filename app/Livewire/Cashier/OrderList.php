@@ -19,26 +19,95 @@ class OrderList extends Component
     public bool $showHistory = false;
 
     #[On('order-updated')]
+    #[On('profile-updated')]
     public function refreshList(): void
     {
-        // Trigger re-render otomatis setelah OrderEditor menyimpan perubahan
+        // Trigger re-render otomatis setelah perubahan pesanan atau profil
     }
 
     public function toggleHistory(): void
     {
-        $this->showHistory = !$this->showHistory;
+        $this->showHistory = ! $this->showHistory;
     }
 
     public function editOrder(int $orderId): void
     {
-        $this->dispatch('open-order-editor', orderId:$orderId);
+        $this->dispatch('open-order-editor', orderId: $orderId);
+    }
+
+    public function markAsReady(int $orderId): void
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
+        $order->update([
+            'status' => 'ready',
+            'call_count' => $order->call_count + 1,
+            'last_notified_at' => now(),
+        ]);
+
+        $message = $order->is_recurring_pickup
+            ? 'Panggilan pengambilan ke-'.($order->pickup_count + 1)." untuk {$order->customer_name} dikirim."
+            : "Pesanan {$order->customer_name} siap diambil.";
+
+        Flux::toast(
+            text: $message,
+            variant: 'success',
+        );
+    }
+
+    public function pingCustomer(int $orderId): void
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
+        $order->update([
+            'call_count' => $order->call_count + 1,
+            'last_notified_at' => now(),
+        ]);
+
+        Flux::toast(
+            text: "Notifikasi & getar dikirim ulang ke {$order->customer_name}.",
+            variant: 'success',
+        );
+    }
+
+    public function nextPickupRound(int $orderId): void
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
+        $completedRound = $order->pickup_count + 1;
+
+        $order->update([
+            'status' => 'processing',
+            'is_recurring_pickup' => true,
+            'pickup_count' => $completedRound,
+        ]);
+
+        Flux::toast(
+            text: "Pengambilan ke-{$completedRound} selesai. Menyiapkan pengambilan berikutnya untuk {$order->customer_name}.",
+            variant: 'success',
+        );
+    }
+
+    public function markAsCompleted(int $orderId): void
+    {
+        $order = Order::where('user_id', Auth::id())->findOrFail($orderId);
+        $wasReady = $order->status === 'ready';
+
+        $order->update([
+            'status' => 'completed',
+            'pickup_count' => $wasReady ? $order->pickup_count + 1 : $order->pickup_count,
+            'call_count' => $order->call_count + ($wasReady ? 0 : 1),
+            'last_notified_at' => now(),
+        ]);
+
+        Flux::toast(
+            text: "Pesanan {$order->customer_name} selesai.",
+            variant: 'success',
+        );
     }
 
     public function toggleStore(): void
     {
         $profile = StoreProfile::firstOrCreate(
             ['user_id' => Auth::id()],
-            ['store_name' => Auth::user()->name."'s Store"],
+            ['store_name' => 'Toko '.Auth::user()->name],
         );
 
         $profile->update(['is_open' => ! $profile->is_open]);
@@ -61,12 +130,12 @@ class OrderList extends Component
             ->where('user_id', Auth::id())
             ->when(
                 $this->showHistory,
-                fn ($q) =>$q->whereIn('status', ['ready', 'completed', 'cancelled']),
-                fn ($q) =>$q->whereIn('status', ['pending', 'processing', 'ongoing'])
+                fn ($q) => $q->whereIn('status', ['completed', 'cancelled']),
+                fn ($q) => $q->whereIn('status', ['pending', 'processing', 'ongoing', 'ready'])
             )
             ->when($this->search !== '', function ($q) {
                 $q->where(function ($sub) {
-                    $sub->where('customer_name', 'like', '\%'.$this->search.'%')
+                    $sub->where('customer_name', 'like', '%'.$this->search.'%')
                         ->orWhere('order_code', 'like', '%'.$this->search.'%');
                 });
             })

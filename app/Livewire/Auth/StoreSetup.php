@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-#[Title('Store Setup - PlingPager')]
+#[Title('Pengaturan Toko - PlingPager')]
 class StoreSetup extends Component
 {
     public string $store_name = '';
@@ -64,7 +64,7 @@ class StoreSetup extends Component
             $this->account_number = $profile->account_number ?? '';
             $this->account_owner_name = $profile->account_owner_name ?? '';
         } else {
-            $this->store_name = $user->name ? $user->name."'s Store" : '';
+            $this->store_name = $user->name ? 'Toko '.$user->name : '';
         }
     }
 
@@ -153,18 +153,18 @@ class StoreSetup extends Component
                 $verifiedName = $data['verified_name'] ?? $data['display_phone_number'] ?? 'WhatsApp Cloud API';
                 $this->connectionStatus = 'success';
                 $this->connectionMessage = "Koneksi berhasil! Terhubung ke: {$verifiedName}";
-                Flux::toast(variant: 'success', text: __('Meta WhatsApp API connection successful!'));
+                Flux::toast(variant: 'success', text: __('Koneksi Meta WhatsApp API berhasil!'));
             } else {
                 $errorData = $response->json('error');
                 $errMsg = is_array($errorData) ? ($errorData['message'] ?? 'Kredensial tidak valid.') : 'Respon gagal dari server Meta.';
                 $this->connectionStatus = 'error';
                 $this->connectionMessage = "Gagal terhubung: {$errMsg}";
-                Flux::toast(variant: 'danger', text: __('Meta API connection failed.'));
+                Flux::toast(variant: 'danger', text: __('Koneksi Meta API gagal.'));
             }
         } catch (\Throwable $e) {
             $this->connectionStatus = 'error';
             $this->connectionMessage = 'Gagal menghubungi Meta API: '.$e->getMessage();
-            Flux::toast(variant: 'danger', text: __('Network error while testing Meta API.'));
+            Flux::toast(variant: 'danger', text: __('Terjadi gangguan jaringan saat menguji Meta API.'));
         } finally {
             $this->isTestingConnection = false;
         }
@@ -206,7 +206,7 @@ class StoreSetup extends Component
             ]
         );
 
-        Flux::toast(variant: 'success', text: __('Store profile and Meta API keys saved successfully.'));
+        Flux::toast(variant: 'success', text: __('Profil toko dan kunci Meta API berhasil disimpan.'));
 
         if ($this->isOnboarding) {
             $this->redirectIntended(default: route('cashier.orders', absolute: false), navigate: true);
@@ -222,11 +222,11 @@ class StoreSetup extends Component
 
         if ($user && ! $user->storeProfile) {
             $user->storeProfile()->create([
-                'store_name' => $this->store_name ?: ($user->name."'s Store"),
+                'store_name' => $this->store_name ?: ('Toko '.$user->name),
             ]);
         }
 
-        Flux::toast(text: __('You can configure your Meta API credentials anytime in Settings.'));
+        Flux::toast(text: __('Anda dapat mengatur kredensial Meta API kapan saja di menu Pengaturan.'));
 
         $this->redirectRoute('cashier.orders', navigate: true);
     }

@@ -4,16 +4,16 @@
         <section class="w-full">
             @include('partials.settings-heading')
 
-            <x-settings.layout :heading="__('Store Profile & Meta API')" :subheading="__('Manage your store details and WhatsApp Cloud API credentials')">
+            <x-settings.layout :heading="__('Profil Toko & Meta API')" :subheading="__('Kelola detail toko dan kredensial WhatsApp Cloud API Anda')">
                 <form wire:submit="save" class="my-6 w-full space-y-6">
                     <div>
                         <flux:input
                             wire:model="store_name"
-                            :label="__('Store Name')"
+                            :label="__('Nama Toko')"
                             type="text"
                             required
                             placeholder="Kedai Kopi Pejuang"
-                            :description="__('The display name for your store shown on customer pagers and receipts.')"
+                            :description="__('Nama toko yang akan ditampilkan pada pager pelanggan dan struk digital.')"
                         />
                         @error('store_name') <flux:error>{{ $message }}</flux:error> @enderror
                     </div>
@@ -23,7 +23,7 @@
                     <div class="space-y-4">
                         <flux:heading level="3" size="lg">{{ __('Meta WhatsApp Cloud API') }}</flux:heading>
                         <flux:text class="text-sm">
-                            {{ __('Connect your WhatsApp Cloud API to send automated buzzer and order notifications to customers.') }}
+                            {{ __('Hubungkan WhatsApp Cloud API Anda untuk mengirim notifikasi buzzer dan status pesanan otomatis ke pelanggan.') }}
                         </flux:text>
 
                         <div>
@@ -39,7 +39,7 @@
                         <div>
                             <flux:input
                                 wire:model="meta_waba_id"
-                                :label="__('WhatsApp Business Account (WABA) ID')"
+                                :label="__('ID Akun WhatsApp Business (WABA)')"
                                 type="text"
                                 placeholder="108392019482910"
                             />
@@ -48,9 +48,9 @@
 
                         <div>
                             <div class="flex items-center justify-between mb-1">
-                                <flux:label>{{ __('Meta Permanent Access Token') }}</flux:label>
+                                <flux:label>{{ __('Token Akses Permanen Meta') }}</flux:label>
                                 <button type="button" wire:click="toggleShowAccessToken" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline">
-                                    {{ $showAccessToken ? __('Hide Token') : __('Show Token') }}
+                                    {{ $showAccessToken ? __('Sembunyikan Token') : __('Tampilkan Token') }}
                                 </button>
                             </div>
                             <flux:input
@@ -70,8 +70,8 @@
                                 class="cursor-pointer"
                                 :disabled="$isTestingConnection"
                             >
-                                <span wire:loading.remove wire:target="testMetaConnection">{{ __('Test API Connection') }}</span>
-                                <span wire:loading wire:target="testMetaConnection">{{ __('Testing...') }}</span>
+                                <span wire:loading.remove wire:target="testMetaConnection">{{ __('Uji Koneksi API') }}</span>
+                                <span wire:loading wire:target="testMetaConnection">{{ __('Menguji...') }}</span>
                             </flux:button>
                         </div>
 
@@ -99,13 +99,13 @@
                     <flux:separator />
 
                     <div class="space-y-4">
-                        <flux:heading level="3" size="lg">{{ __('Bank Account (Optional)') }}</flux:heading>
+                        <flux:heading level="3" size="lg">{{ __('Rekening Bank (Opsional)') }}</flux:heading>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
                                 <flux:input
                                     wire:model="bank_name"
-                                    :label="__('Bank Name')"
+                                    :label="__('Nama Bank / E-Wallet')"
                                     type="text"
                                     placeholder="BCA / Mandiri / BRI / QRIS"
                                 />
@@ -113,7 +113,7 @@
                             <div>
                                 <flux:input
                                     wire:model="account_number"
-                                    :label="__('Account Number')"
+                                    :label="__('Nomor Rekening')"
                                     type="text"
                                     placeholder="1234567890"
                                 />
@@ -123,7 +123,7 @@
                         <div>
                             <flux:input
                                 wire:model="account_owner_name"
-                                :label="__('Account Holder Name')"
+                                :label="__('Nama Pemilik Rekening')"
                                 type="text"
                                 placeholder="Nama Pemilik Rekening"
                             />
@@ -131,7 +131,7 @@
                     </div>
 
                     <div class="flex items-center gap-4 pt-4">
-                        <flux:button variant="primary" type="submit">{{ __('Save Changes') }}</flux:button>
+                        <flux:button variant="primary" type="submit">{{ __('Simpan Perubahan') }}</flux:button>
                     </div>
                 </form>
             </x-settings.layout>
@@ -221,7 +221,7 @@
 
                     <div class="flex items-center justify-between pt-4">
                         <flux:button type="button" wire:click="skip" variant="ghost" class="text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300">
-                            {{ __('Nanti saja, masuk ke Dashboard') }}
+                            {{ __('Nanti saja, masuk ke Kasir') }}
                         </flux:button>
 
                         <flux:button type="button" wire:click="nextStep" variant="primary">

@@ -32,6 +32,13 @@ class MenuManager extends Component
 
     public ?int $editingProductId = null;
 
+    public function mount(): void
+    {
+        if (request()->query('tab') === 'add') {
+            $this->activeTab = 'add';
+        }
+    }
+
     #[On('profile-updated')]
     public function refreshProfile(): void
     {
@@ -90,7 +97,7 @@ class MenuManager extends Component
     {
         $profile = StoreProfile::firstOrCreate(
             ['user_id' => Auth::id()],
-            ['store_name' => Auth::user()->name."'s Store"],
+            ['store_name' => 'Toko '.Auth::user()->name],
         );
 
         $profile->update(['is_open' => ! $profile->is_open]);

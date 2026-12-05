@@ -20,6 +20,8 @@ class OrderEditor extends Component
 
     public string $status = 'processing';
 
+    public bool $isRecurringPickup = false;
+
     #[On('open-order-editor')]
     public function loadOrder(int $orderId): void
     {
@@ -29,6 +31,7 @@ class OrderEditor extends Component
         $this->consumerName = $order->customer_name;
         $this->notes = $order->notes ?? '';
         $this->status = $order->status;
+        $this->isRecurringPickup = (bool) $order->is_recurring_pickup;
         $this->showModal = true;
     }
 
@@ -38,16 +41,24 @@ class OrderEditor extends Component
             'consumerName' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
             'status' => ['required', 'in:processing,ready,completed,cancelled'],
+        ], [
+            'consumerName.required' => 'Nama pemesan wajib diisi.',
         ]);
 
         $order = Order::where('user_id', Auth::id())->findOrFail($this->orderId);
+        $becomesNotifiable = in_array($this->status, ['ready', 'completed'], true) && $order->status !== $this->status;
+
         $order->update([
             'customer_name' => $this->consumerName,
             'notes' => $this->notes,
             'status' => $this->status,
+            'is_recurring_pickup' => $this->isRecurringPickup,
+            'call_count' => $becomesNotifiable ? $order->call_count + 1 : $order->call_count,
+            'last_notified_at' => $becomesNotifiable ? now() : $order->last_notified_at,
         ]);
 
         $this->showModal = false;
+        \Flux\Flux::toast(text: 'Pesanan berhasil diperbarui.', variant: 'success');
         $this->dispatch('order-updated');
     }
 
