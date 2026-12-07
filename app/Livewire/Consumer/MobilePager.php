@@ -49,7 +49,7 @@ class MobilePager extends Component
                 label: $this->buildStatusMeta()['label'],
                 orderCode: $this->order->order_code,
                 customerName: $this->order->customer_name,
-                storeName: $this->findStoreProfile()?->store_name ?? 'Toko PlingPager',
+                storeName: $this->findStoreProfile()->store_name ?? 'Toko PlingPager',
                 isRecurring: (bool) $this->order->is_recurring_pickup,
                 round: max(1, $round),
                 callCount: $currentCallCount,

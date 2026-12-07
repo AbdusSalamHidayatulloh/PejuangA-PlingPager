@@ -14,6 +14,11 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+/**
+ * @property-read float|int $subtotal
+ * @property-read int $platformFee
+ * @property-read float|int $total
+ */
 #[Layout('layouts.mobile')]
 class OrderTaker extends Component
 {
@@ -29,7 +34,7 @@ class OrderTaker extends Component
 
     public bool $showCheckoutSheet = false;
 
-    /** @var array<int, array{id: int, name: string, price: float|int, qty: int, note: string}> */
+    /** @var array<int, array{id: int, name: string, price: float|int, qty: int, note?: string}> */
     public array $cart = [];
 
     // Modal edit catatan per item (ikon pensil)
