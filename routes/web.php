@@ -55,16 +55,23 @@ Route::get('/pager/{orderCode}/receipt.txt', function (string $orderCode) {
     $order = Order::with(['orderItems.product', 'user'])->where('order_code', $orderCode)->firstOrFail();
     $subtotal = (int) $order->orderItems->sum(fn ($item) => $item->price_at_time * $item->quantity);
     $platformFee = MobilePager::PLATFORM_FEE;
-    $storeName = StoreProfile::where('user_id', $order->user_id)->value('store_name') ?? 'PlingPager Store';
+    $storeName = StoreProfile::where('user_id', $order->user_id)->value('store_name') ?? 'Toko PlingPager';
+
+    $statusIndo = match ($order->status) {
+        'ready' => 'Siap Diambil',
+        'completed' => 'Selesai',
+        'cancelled' => 'Dibatalkan',
+        default => 'Sedang Diproses',
+    };
 
     $lines = [
-        'PLINGPAGER — E-RECEIPT',
+        'PLINGPAGER — STRUK DIGITAL',
         $storeName,
         str_repeat('-', 32),
-        'Order ID : '.$order->order_code,
-        'Recipient: '.$order->customer_name,
-        'Date     : '.$order->created_at->format('d M Y H:i'),
-        'Status   : '.ucfirst($order->status),
+        'Kode Pesanan : '.$order->order_code,
+        'Pemesan      : '.$order->customer_name,
+        'Tanggal      : '.$order->created_at->format('d M Y H:i'),
+        'Status       : '.$statusIndo,
         str_repeat('-', 32),
     ];
 
@@ -74,15 +81,15 @@ Route::get('/pager/{orderCode}/receipt.txt', function (string $orderCode) {
     }
 
     if ($order->notes) {
-        $lines[] = 'Note: '.$order->notes;
+        $lines[] = 'Catatan: '.$order->notes;
     }
 
     $lines[] = str_repeat('-', 32);
-    $lines[] = 'Subtotal    : Rp '.number_format($subtotal, 0, ',', '.');
-    $lines[] = 'Platform Fee: Rp '.number_format($platformFee, 0, ',', '.');
-    $lines[] = 'TOTAL       : Rp '.number_format($subtotal + $platformFee, 0, ',', '.');
+    $lines[] = 'Subtotal      : Rp '.number_format($subtotal, 0, ',', '.');
+    $lines[] = 'Biaya Layanan : Rp '.number_format($platformFee, 0, ',', '.');
+    $lines[] = 'TOTAL         : Rp '.number_format($subtotal + $platformFee, 0, ',', '.');
     $lines[] = str_repeat('-', 32);
-    $lines[] = 'Track: '.route('consumer.pager', $order->order_code);
+    $lines[] = 'Pantau: '.route('consumer.pager', $order->order_code);
 
     return response(implode("\n", $lines), 200, [
         'Content-Type' => 'text/plain; charset=UTF-8',

@@ -18,15 +18,46 @@ class MobilePager extends Component
 
     public ?Order $order = null;
 
+    public string $knownStatus = '';
+
+    public int $knownCallCount = 0;
+
     public function mount(string $orderCode): void
     {
         $this->orderCode = $orderCode;
         $this->loadOrder();
+        $this->knownStatus = $this->order->status;
+        $this->knownCallCount = (int) $this->order->call_count;
     }
 
     public function refreshOrder(): void
     {
         $this->loadOrder();
+
+        $currentStatus = $this->order->status;
+        $currentCallCount = (int) $this->order->call_count;
+        $isNotifiable = in_array($currentStatus, ['ready', 'completed'], true);
+
+        $changedToNotifiable = $isNotifiable && $this->knownStatus !== $currentStatus;
+        $pingedAgain = $isNotifiable && $currentCallCount > $this->knownCallCount;
+
+        if ($changedToNotifiable || $pingedAgain) {
+            $round = $this->order->pickup_count + ($currentStatus === 'completed' ? 0 : 1);
+
+            $this->dispatch('pager-alert',
+                status: $currentStatus,
+                label: $this->buildStatusMeta()['label'],
+                orderCode: $this->order->order_code,
+                customerName: $this->order->customer_name,
+                storeName: $this->findStoreProfile()?->store_name ?? 'Toko PlingPager',
+                isRecurring: (bool) $this->order->is_recurring_pickup,
+                round: max(1, $round),
+                callCount: $currentCallCount,
+            );
+        }
+
+        $this->knownStatus = $currentStatus;
+        $this->knownCallCount = $currentCallCount;
     }
 
     protected function loadOrder(): void
@@ -70,11 +101,11 @@ class MobilePager extends Component
             $number = '62'.substr($number, 1);
         }
 
-        $message = "Hi! I'd like to receive order status updates.\n"
-            ."Order: {$this->order->order_code}\n"
-            .'Store: '.($this->findStoreProfile()->store_name ?? 'PlingPager Store')."\n"
+        $message = "Halo! Saya ingin menerima pembaruan status pesanan.\n"
+            ."Kode Pesanan: {$this->order->order_code}\n"
+            .'Toko: '.($this->findStoreProfile()->store_name ?? 'Toko PlingPager')."\n"
             ."Status: {$this->buildStatusMeta()['label']}\n"
-            .'Track live: '.route('consumer.pager', $this->order->order_code);
+            .'Pantau langsung: '.route('consumer.pager', $this->order->order_code);
 
         return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     }
@@ -83,10 +114,10 @@ class MobilePager extends Component
     protected function buildStatusMeta(): array
     {
         return match ($this->order->status) {
-            'processing' => ['label' => 'On Process', 'class' => 'bg-pling-accent text-white', 'step' => 2],
-            'ready' => ['label' => 'Ready to Pickup', 'class' => 'bg-pling-green text-pling-primary', 'step' => 3],
-            'completed' => ['label' => 'Completed', 'class' => 'bg-pling-primary text-white', 'step' => 3],
-            'cancelled' => ['label' => 'Cancelled', 'class' => 'bg-zinc-300 text-zinc-700', 'step' => 0],
+            'ready' => ['label' => 'Siap Diambil', 'class' => 'border-emerald-200 bg-emerald-50 text-emerald-700', 'step' => 3],
+            'completed' => ['label' => 'Selesai', 'class' => 'border-sky-200 bg-sky-50 text-sky-700', 'step' => 3],
+            'cancelled' => ['label' => 'Dibatalkan', 'class' => 'border-rose-200 bg-rose-50 text-rose-700', 'step' => 0],
+            default => ['label' => 'Sedang Diproses', 'class' => 'border-amber-200 bg-amber-50 text-amber-700', 'step' => 2],
         };
     }
 

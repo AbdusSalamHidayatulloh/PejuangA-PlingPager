@@ -1,4 +1,4 @@
-<x-layouts::auth.pling :title="__('Log in')">
+<x-layouts::auth.pling :title="__('Masuk')">
     <div class="w-full max-w-[340px] sm:max-w-[370px] rounded-[30px] sm:rounded-[34px] bg-[#FAF9F5] px-7 py-8 sm:px-8 sm:py-9 shadow-2xl shadow-blue-950/25 transition-all">
         {{-- Logo & Brand --}}
         <div class="flex items-center justify-center gap-2 mb-4">
@@ -17,9 +17,9 @@
             <span class="text-[22px] sm:text-[23px] font-semibold text-[#2D455E] tracking-tight">PlingPager</span>
         </div>
 
-        {{-- Welcome Heading --}}
+        {{-- Judul --}}
         <h1 class="text-center text-[22px] sm:text-[24px] font-bold text-[#16589B] tracking-tight mb-6">
-            Welcome!
+            Selamat Datang!
         </h1>
 
         {{-- Session Status --}}
@@ -36,7 +36,7 @@
         <form method="POST" action="{{ route('login.store') }}" class="space-y-3.5">
             @csrf
 
-            {{-- E-Mail Field --}}
+            {{-- Email Field --}}
             <div class="relative flex items-center bg-[#E5E6E8] rounded-full px-4 py-2.5 transition-all focus-within:ring-2 focus-within:ring-[#16589B]/40 focus-within:bg-[#EDEDED]">
                 <svg class="size-4 text-[#8D97A0] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -49,12 +49,12 @@
                     required
                     autofocus
                     autocomplete="email"
-                    placeholder="E-Mail"
+                    placeholder="Email"
                     class="w-full bg-transparent pl-3 pr-2 text-xs sm:text-sm text-zinc-800 placeholder-[#8D97A0] focus:outline-none"
                 />
             </div>
 
-            {{-- Password Field --}}
+            {{-- Kata Sandi Field --}}
             <div>
                 <div x-data="{ show: false }" class="relative flex items-center bg-[#E5E6E8] rounded-full px-4 py-2.5 transition-all focus-within:ring-2 focus-within:ring-[#16589B]/40 focus-within:bg-[#EDEDED]">
                     <svg class="size-4 text-[#8D97A0] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -66,7 +66,7 @@
                         :type="show ? 'text' : 'password'"
                         required
                         autocomplete="current-password"
-                        placeholder="Password"
+                        placeholder="Kata Sandi"
                         class="w-full bg-transparent pl-3 pr-8 text-xs sm:text-sm text-zinc-800 placeholder-[#8D97A0] focus:outline-none"
                     />
                     <button
@@ -74,7 +74,7 @@
                         @click="show = !show"
                         class="absolute right-3.5 text-[#8D97A0] hover:text-[#5580A5] transition-colors focus:outline-none cursor-pointer"
                         tabindex="-1"
-                        aria-label="Toggle password visibility"
+                        aria-label="Tampilkan atau sembunyikan kata sandi"
                     >
                         <svg x-show="!show" class="size-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -86,34 +86,34 @@
                     </button>
                 </div>
 
-                {{-- Forgot Password Link --}}
+                {{-- Lupa Kata Sandi --}}
                 @if (Route::has('password.request'))
                     <div class="flex justify-end pt-1.5 pr-1">
                         <a href="{{ route('password.request') }}" class="text-[11px] sm:text-xs text-[#5580A5] hover:text-[#16589B] transition-colors font-normal" wire:navigate>
-                            Forgot Password?
+                            Lupa Kata Sandi?
                         </a>
                     </div>
                 @endif
             </div>
 
-            {{-- Submit Button --}}
+            {{-- Tombol Masuk --}}
             <div class="flex justify-center pt-2">
                 <button
                     type="submit"
                     class="rounded-full bg-[#487295] hover:bg-[#3d6382] active:scale-95 text-white text-xs sm:text-sm font-medium px-8 py-2.5 shadow-sm transition-all cursor-pointer min-w-[120px]"
                     data-test="login-button"
                 >
-                    Sign In
+                    Masuk
                 </button>
             </div>
         </form>
 
-        {{-- "Or" Divider --}}
+        {{-- Pemisah --}}
         <div class="text-center text-xs text-[#526374] my-2 font-normal">
-            Or
+            Atau
         </div>
 
-        {{-- Sign in with Google --}}
+        {{-- Masuk dengan Google --}}
         <div class="flex justify-center">
             <button
                 type="button"
@@ -125,15 +125,15 @@
                     <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.25C.45 8.18 0 9.99 0 12s.45 3.82 1.25 5.42l4.03-3.15z"/>
                     <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.33 0 3.26 2.64 1.25 6.58l4.03 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
                 </svg>
-                <span class="text-xs font-medium text-gray-700">Sign in with Google</span>
+                <span class="text-xs font-medium text-gray-700">Masuk dengan Google</span>
             </button>
         </div>
 
         {{-- Footer --}}
         <div class="text-center text-[11px] sm:text-xs text-gray-700 mt-5">
-            Don't have an account?
+            Belum punya akun?
             <a href="{{ route('register') }}" class="font-bold text-[#16589B] hover:underline" wire:navigate>
-                Sign Up
+                Daftar
             </a>
         </div>
     </div>

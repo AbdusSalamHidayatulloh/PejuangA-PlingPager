@@ -11,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 #[Layout('layouts.mobile')]
@@ -18,9 +19,13 @@ class OrderTaker extends Component
 {
     public string $search = '';
 
+    public string $categoryFilter = 'all';
+
     public string $consumerName = '';
 
     public string $notes = '';
+
+    public bool $isRecurringPickup = false;
 
     public bool $showCheckoutSheet = false;
 
@@ -33,6 +38,17 @@ class OrderTaker extends Component
     public string $itemNoteInput = '';
 
     public ?int $finalizedOrderId = null;
+
+    #[On('profile-updated')]
+    public function refreshProfile(): void
+    {
+        // Trigger re-render setelah profil diperbarui
+    }
+
+    public function addToCart(int $productId): void
+    {
+        $this->incrementQty($productId);
+    }
 
     public function incrementQty(int $productId): void
     {
@@ -108,6 +124,7 @@ class OrderTaker extends Component
         $this->cart = [];
         $this->consumerName = '';
         $this->notes = '';
+        $this->isRecurringPickup = false;
         $this->showCheckoutSheet = false;
     }
 
@@ -115,7 +132,7 @@ class OrderTaker extends Component
     {
         $profile = StoreProfile::firstOrCreate(
             ['user_id' => Auth::id()],
-            ['store_name' => Auth::user()->name."'s Store"],
+            ['store_name' => 'Toko '.Auth::user()->name],
         );
 
         $profile->update(['is_open' => ! $profile->is_open]);
@@ -143,8 +160,7 @@ class OrderTaker extends Component
 
     public function getNextOrderNumberProperty(): string
     {
-        // Format tampilan dengan spasi: "A - 0001"
-        return str_replace('-', ' - ', $this->generateOrderCode());
+        return $this->generateOrderCode();
     }
 
     public function getSubtotalProperty(): float|int
@@ -168,14 +184,13 @@ class OrderTaker extends Component
             'consumerName' => ['required', 'string', 'max:255'],
             'cart' => ['required', 'array', 'min:1'],
         ], [
-            'consumerName.required' => 'Recipient Name wajib diisi.',
+            'consumerName.required' => 'Nama pemesan wajib diisi.',
             'cart.min' => 'Pilih minimal 1 menu terlebih dahulu.',
         ]);
 
         $order = DB::transaction(function () {
-            $orderCode = $this->generateOrderCode(); // Contoh: A-0001
+            $orderCode = $this->generateOrderCode();
 
-            // Gabungkan catatan per item ke kolom notes jika ada
             $itemNotes = collect($this->cart)
                 ->filter(fn ($item) => ! empty($item['note']))
                 ->map(fn ($item) => $item['name'].': '.$item['note'])
@@ -191,6 +206,7 @@ class OrderTaker extends Component
                 'customer_name' => $this->consumerName,
                 'total_price' => $this->total,
                 'status' => 'processing',
+                'is_recurring_pickup' => $this->isRecurringPickup,
                 'notes' => $combinedNotes,
             ]);
 
@@ -222,6 +238,7 @@ class OrderTaker extends Component
         $baseQuery = Product::query()
             ->where('user_id', Auth::id())
             ->when($this->search, fn ($q) => $q->where('name', 'like', '%'.$this->search.'%'))
+            ->when($this->categoryFilter !== 'all', fn ($q) => $q->where('category', $this->categoryFilter))
             ->orderByDesc('is_available')
             ->orderBy('name');
 

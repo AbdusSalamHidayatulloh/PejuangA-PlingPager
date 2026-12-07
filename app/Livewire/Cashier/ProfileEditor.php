@@ -58,7 +58,7 @@ class ProfileEditor extends Component
             $this->account_owner_name = $profile->account_owner_name ?? '';
             $this->isMetaConnected = ! empty($profile->meta_phone_number_id) && ! empty($profile->meta_access_token);
         } else {
-            $this->store_name = $user->name ? $user->name."'s Store" : '';
+            $this->store_name = $user->name ? 'Toko '.$user->name : '';
             $this->bank_name = '';
             $this->account_number = '';
             $this->account_owner_name = '';

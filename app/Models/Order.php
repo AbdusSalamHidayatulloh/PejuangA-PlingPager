@@ -19,9 +19,23 @@ class Order extends Model
         'customer_name',
         'total_price',
         'status',
+        'is_recurring_pickup',
+        'pickup_count',
+        'call_count',
+        'last_notified_at',
         'customer_wa_number',
         'notes',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_recurring_pickup' => 'boolean',
+            'pickup_count' => 'integer',
+            'call_count' => 'integer',
+            'last_notified_at' => 'datetime',
+        ];
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

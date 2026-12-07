@@ -49,7 +49,7 @@ class Profile extends Component
             $this->account_owner_name = $profile->account_owner_name ?? '';
             $this->is_open = (bool) $profile->is_open;
         } else {
-            $this->store_name = $user->name ? $user->name."'s Store" : '';
+            $this->store_name = $user->name ? 'Toko '.$user->name : '';
             $this->bank_name = '';
             $this->account_number = '';
             $this->account_owner_name = '';
@@ -65,7 +65,7 @@ class Profile extends Component
         $user = Auth::user();
         $profile = StoreProfile::firstOrCreate(
             ['user_id' => $user->id],
-            ['store_name' => $this->store_name ?: ($user->name."'s Store")]
+            ['store_name' => $this->store_name ?: ('Toko '.$user->name)]
         );
 
         $this->is_open = ! $this->is_open;
@@ -113,7 +113,7 @@ class Profile extends Component
             ]);
         }
 
-        Flux::toast(variant: 'success', text: __('Profile updated.'));
+        Flux::toast(variant: 'success', text: __('Profil berhasil diperbarui.'));
     }
 
     /**
@@ -131,7 +131,7 @@ class Profile extends Component
 
         $user->sendEmailVerificationNotification();
 
-        Flux::toast(text: __('A new verification link has been sent to your email address.'));
+        Flux::toast(text: __('Tautan verifikasi baru telah dikirim ke alamat email Anda.'));
     }
 
     #[Computed]
